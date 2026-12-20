@@ -90,15 +90,18 @@ flowchart TD
 
 ---
 
-## Documentation
+## Documentation & Repository Contents
 
-| Document | Description |
+| Path | Description |
 | :--- | :--- |
 | **[`docs/PAPER_V643_TECHNICAL_REPORT.md`](docs/PAPER_V643_TECHNICAL_REPORT.md)** | Full technical report (~8,600 Traditional Chinese chars + English Title / Abstract / Keywords): mathematical formulations, Mermaid architecture & decision diagrams, failure-driven evolution table, quantitative benchmarks, case studies, and limitations. |
 | **[`docs/ARCHITECTURE_GUIDE.md`](docs/ARCHITECTURE_GUIDE.md)** | Sanitized engineering & operations guide: five-stage contracts, dual-machine vs. single-GPU scheduling, hardware guardrails, checkpoint/resume specifications, and regression design checklist. |
+| **[`src/v643_core_algorithms.py`](src/v643_core_algorithms.py)** | Self-contained CPU-only reference implementation (NumPy + Pillow) of the core V6.4.3 mathematical algorithms: Voronoi/Quintic mask splitting, MKL color matching + IGN dithering, safe-aspect padding, scale matching, orientation arbitration, Flip-H inverse mapping, geometry guard, swap strength, and anti-paradox selector. |
+| **[`tests/test_v643_core_algorithms.py`](tests/test_v643_core_algorithms.py)** | CPU-only `unittest` suite verifying every core algorithm with synthetic inputs. |
+| **[`workflows/`](workflows/)** | 7 sanitized ComfyUI API workflow JSON templates preserving complete node topology with standardized placeholders (`<MODEL>`, `<LORA>`, `<PROMPT>`). |
 
 ---
 
 ## Academic & Public Disclosure Notice
 
-This public repository is an **academic documentation and architecture showcase**. Proprietary/production orchestration scripts, raw prompt templates, local filesystem paths, and dataset imagery are intentionally omitted. All dataset identifiers (`Dataset A` — 36 pages / 123 panels; `Dataset B` — 44 pages), model checkpoint names, and case descriptions have been anonymized and standardized to neutral computer-vision terminology.
+This public repository is an **academic documentation, sanitized workflow topology, and core-algorithm showcase**. Production orchestration scripts containing environment-specific settings, raw prompt strings, local filesystem paths, and dataset imagery are intentionally omitted. All dataset identifiers (`Dataset A` — 36 pages / 123 panels; `Dataset B` — 44 pages), model checkpoint names, and case descriptions have been anonymized and standardized to neutral computer-vision terminology.

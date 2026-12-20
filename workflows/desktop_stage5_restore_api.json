@@ -1,0 +1,150 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "INPUT_PAGE.png"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "assembled_page.png"
+    }
+  },
+  "146": {
+    "class_type": "UltralyticsDetectorProvider",
+    "inputs": {
+      "model_name": "segm/<PIXELATED_REGION_SEG_MODEL>.pt"
+    }
+  },
+  "151": {
+    "class_type": "SegmDetectorSEGS",
+    "inputs": {
+      "segm_detector": [
+        "146",
+        1
+      ],
+      "image": [
+        "1",
+        0
+      ],
+      "threshold": 0.35,
+      "dilation": 2,
+      "crop_factor": 1.0,
+      "drop_size": 10,
+      "labels": "all"
+    }
+  },
+  "152": {
+    "class_type": "SegsToCombinedMask",
+    "inputs": {
+      "segs": [
+        "151",
+        0
+      ]
+    }
+  },
+  "153": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "2",
+        0
+      ],
+      "source": [
+        "1",
+        0
+      ],
+      "mask": [
+        "152",
+        0
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": true
+    }
+  },
+  "95": {
+    "class_type": "UltralyticsDetectorProvider",
+    "inputs": {
+      "model_name": "segm/<MANGA_ELEMENT_SEG_MODEL>.pt"
+    }
+  },
+  "96": {
+    "class_type": "SegmDetectorSEGS",
+    "inputs": {
+      "segm_detector": [
+        "95",
+        1
+      ],
+      "image": [
+        "1",
+        0
+      ],
+      "threshold": 0.2,
+      "dilation": 4,
+      "crop_factor": 1.0,
+      "drop_size": 10,
+      "labels": "speech_bubble"
+    }
+  },
+  "97": {
+    "class_type": "SegsToCombinedMask",
+    "inputs": {
+      "segs": [
+        "96",
+        0
+      ]
+    }
+  },
+  "98": {
+    "class_type": "MangaTextLayerClean",
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "balloon_mask": [
+        "97",
+        0
+      ],
+      "restore_mode": "all_text_and_valid_balloons",
+      "clean_before_detect": true,
+      "seg_threshold": 0.24,
+      "stroke_expand": 3,
+      "stroke_feather": 2,
+      "erase_expand": 7,
+      "exclude_watermark_corners": false
+    }
+  },
+  "99": {
+    "class_type": "ImageCompositeMasked",
+    "inputs": {
+      "destination": [
+        "153",
+        0
+      ],
+      "source": [
+        "1",
+        0
+      ],
+      "mask": [
+        "98",
+        1
+      ],
+      "x": 0,
+      "y": 0,
+      "resize_source": true
+    }
+  },
+  "45": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "99",
+        0
+      ],
+      "filename_prefix": "v6_dual_page"
+    }
+  }
+}

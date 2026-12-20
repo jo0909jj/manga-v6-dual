@@ -1,0 +1,246 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "panel_00.png"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "pass1_00.png"
+    }
+  },
+  "3": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "[FEMALE_ONLY | F=FACE_VISIBLE | M=NONE | O=UPRIGHT | S=BODY_SWAP]"
+    }
+  },
+  "18": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "<QWEN_IMAGE_21_FP8_UNET>",
+      "weight_dtype": "default"
+    }
+  },
+  "19": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": [
+        "18",
+        0
+      ],
+      "device": "cpu",
+      "dtype": "int8"
+    }
+  },
+  "20": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "19",
+        0
+      ],
+      "lora_name": "<BODY_SWAP_LORA_V1_0>",
+      "strength_model": 0.9
+    }
+  },
+  "139": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "19",
+        0
+      ],
+      "lora_name": "<HEAD_SWAP_LORA_V1_1>",
+      "strength_model": 0.9
+    }
+  },
+  "22": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "<QWEN_IMAGE_21_CLIP>",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "23": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "<QWEN_IMAGE_21_VAE>"
+    }
+  },
+  "141": {
+    "class_type": "MangaAutoRotatePanel",
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "router_debug_info": [
+        "3",
+        0
+      ],
+      "direction": "to_upright",
+      "enabled": true
+    }
+  },
+  "146": {
+    "class_type": "UltralyticsDetectorProvider",
+    "inputs": {
+      "model_name": "segm/<PIXELATED_REGION_SEG_MODEL>.pt"
+    }
+  },
+  "156": {
+    "class_type": "SegmDetectorSEGS",
+    "inputs": {
+      "segm_detector": [
+        "146",
+        1
+      ],
+      "image": [
+        "1",
+        0
+      ],
+      "threshold": 0.35,
+      "dilation": 0,
+      "crop_factor": 1.0,
+      "drop_size": 10,
+      "labels": "all"
+    }
+  },
+  "140": {
+    "class_type": "MangaPass2SwapModeGate",
+    "inputs": {
+      "router_debug_info": [
+        "3",
+        0
+      ],
+      "use_head_swap_on_complex": true,
+      "body_swap_prompt": "<BODY_SWAP_PROMPT>",
+      "head_swap_prompt": "<HEAD_SWAP_PROMPT>",
+      "censor_segs": [
+        "156",
+        0
+      ]
+    }
+  },
+  "142": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "on_false": [
+        "20",
+        0
+      ],
+      "on_true": [
+        "139",
+        0
+      ],
+      "switch": [
+        "140",
+        0
+      ]
+    }
+  },
+  "27": {
+    "class_type": "TextEncodeQwenImage21",
+    "inputs": {
+      "clip": [
+        "22",
+        0
+      ],
+      "images.image_1": [
+        "141",
+        0
+      ],
+      "images.image_2": [
+        "2",
+        0
+      ],
+      "vae": [
+        "23",
+        0
+      ],
+      "prompt": [
+        "140",
+        1
+      ],
+      "negative_prompt": "<NEGATIVE_PROMPT>",
+      "resolution": 1280
+    }
+  },
+  "28": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "142",
+        0
+      ],
+      "positive": [
+        "27",
+        0
+      ],
+      "negative": [
+        "27",
+        1
+      ],
+      "latent_image": [
+        "27",
+        2
+      ],
+      "seed": 424242,
+      "steps": 25,
+      "cfg": 3.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+    }
+  },
+  "29": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "28",
+        0
+      ],
+      "vae": [
+        "23",
+        0
+      ]
+    }
+  },
+  "143": {
+    "class_type": "MangaAutoRotatePanel",
+    "inputs": {
+      "image": [
+        "29",
+        0
+      ],
+      "router_debug_info": [
+        "3",
+        0
+      ],
+      "direction": "restore_original",
+      "enabled": true
+    }
+  },
+  "230": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "143",
+        0
+      ]
+    }
+  },
+  "231": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "140",
+        2
+      ]
+    }
+  }
+}

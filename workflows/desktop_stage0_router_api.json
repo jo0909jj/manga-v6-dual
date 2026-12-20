@@ -1,0 +1,270 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "INPUT_PAGE.png"
+    }
+  },
+  "95": {
+    "class_type": "UltralyticsDetectorProvider",
+    "inputs": {
+      "model_name": "segm/<MANGA_ELEMENT_SEG_MODEL>.pt"
+    }
+  },
+  "96": {
+    "class_type": "SegmDetectorSEGS",
+    "inputs": {
+      "segm_detector": [
+        "95",
+        1
+      ],
+      "image": [
+        "1",
+        0
+      ],
+      "threshold": 0.2,
+      "dilation": 4,
+      "crop_factor": 1.0,
+      "drop_size": 10,
+      "labels": "speech_bubble"
+    }
+  },
+  "97": {
+    "class_type": "SegsToCombinedMask",
+    "inputs": {
+      "segs": [
+        "96",
+        0
+      ]
+    }
+  },
+  "98": {
+    "class_type": "MangaTextLayerClean",
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "balloon_mask": [
+        "97",
+        0
+      ],
+      "restore_mode": "all_text_and_valid_balloons",
+      "clean_before_detect": true,
+      "seg_threshold": 0.24,
+      "stroke_expand": 3,
+      "stroke_feather": 2,
+      "erase_expand": 7,
+      "exclude_watermark_corners": false
+    }
+  },
+  "103": {
+    "class_type": "MangaPanelSplit",
+    "inputs": {
+      "segm_detector": [
+        "95",
+        1
+      ],
+      "image": [
+        "98",
+        0
+      ],
+      "panel_mode": "auto_panels",
+      "frame_threshold": 0.25,
+      "border_inset": 3,
+      "min_panel_fraction": 0.03,
+      "frame_label": "frame",
+      "bleed_edge_snap": true
+    }
+  },
+  "104": {
+    "class_type": "ImpactDecomposeSEGS",
+    "inputs": {
+      "segs": [
+        "103",
+        0
+      ]
+    }
+  },
+  "105": {
+    "class_type": "ImpactFrom_SEG_ELT",
+    "inputs": {
+      "seg_elt": [
+        "104",
+        1
+      ]
+    }
+  },
+  "115": {
+    "class_type": "MangaQwen4GenderRouter",
+    "inputs": {
+      "image": [
+        "105",
+        1
+      ],
+      "source_file_path": "",
+      "prompt_style": "anima_natural",
+      "faceless_male_mode": false,
+      "model_preset": "<QWEN4_35B_MOE_VLM_Q5KM_PRESET>",
+      "run_mode": "<QWEN4_RESIDENT_LOW_VRAM_MODE>",
+      "deploy_dir": "<DEPLOY_DIR>",
+      "female_prefix": "<FEMALE_PREFIX>",
+      "male_prefix": "<MALE_PREFIX>",
+      "both_prefix": "<BOTH_PREFIX>",
+      "no_char_prefix": "<NO_CHAR_PREFIX>",
+      "base_negative": "<BASE_NEGATIVE>",
+      "female_denoise": 0.35,
+      "male_denoise": 0.32,
+      "both_denoise": 0.35,
+      "no_char_denoise": 0.22,
+      "face_model": "face_yolov8m.pt",
+      "face_confidence": 0.25,
+      "image_min_tokens": 768,
+      "max_image_size": 1024,
+      "use_cache": true,
+      "server_url": "http://127.0.0.1:8080/v1/chat/completions",
+      "cache_dir": "",
+      "override_panel_type": "auto",
+      "override_female_head": "auto",
+      "override_male_head": "auto",
+      "extra_prompt": "",
+      "custom_hair_prompt": ""
+    }
+  },
+  "200": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "98",
+        0
+      ]
+    }
+  },
+  "201": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "105",
+        1
+      ]
+    }
+  },
+  "202": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "105",
+        3
+      ]
+    }
+  },
+  "210": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "115",
+        0
+      ]
+    }
+  },
+  "211": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "115",
+        2
+      ]
+    }
+  },
+  "212": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "115",
+        3
+      ]
+    }
+  },
+  "213": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "115",
+        4
+      ]
+    }
+  },
+  "214": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "115",
+        5
+      ]
+    }
+  },
+  "215": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "115",
+        6
+      ]
+    }
+  },
+  "216": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "115",
+        7
+      ]
+    }
+  },
+  "217": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "115",
+        8
+      ]
+    }
+  },
+  "218": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "115",
+        9
+      ]
+    }
+  },
+  "219": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "115",
+        10
+      ]
+    }
+  },
+  "81": {
+    "class_type": "MangaUnloadQwen4Server",
+    "inputs": {
+      "text": [
+        "115",
+        10
+      ],
+      "unload_qwen4": true
+    }
+  },
+  "220": {
+    "class_type": "PreviewAny",
+    "inputs": {
+      "source": [
+        "81",
+        0
+      ]
+    }
+  }
+}

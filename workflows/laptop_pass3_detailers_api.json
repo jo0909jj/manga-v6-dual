@@ -1,0 +1,688 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "pass2_00.png"
+    }
+  },
+  "2": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "[FEMALE_ONLY | F=FACE_VISIBLE | M=NONE | O=UPRIGHT | S=BODY_SWAP]"
+    }
+  },
+  "3": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "FEMALE_ONLY"
+    }
+  },
+  "4": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "[]"
+    }
+  },
+  "86": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "<ANIMA_2B_UNET>",
+      "weight_dtype": "default"
+    }
+  },
+  "87": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "<ANIMA_CLIP>",
+      "type": "stable_diffusion",
+      "device": "default"
+    }
+  },
+  "88": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "<ANIMA_VAE>"
+    }
+  },
+  "900": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "86",
+        0
+      ],
+      "clip": [
+        "87",
+        0
+      ],
+      "lora_name": "<TARGET_CHARACTER_LORA>",
+      "strength_model": 1.0,
+      "strength_clip": 1.0
+    }
+  },
+  "901": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "900",
+        0
+      ],
+      "clip": [
+        "900",
+        1
+      ],
+      "lora_name": "<STYLE_LORA_01>",
+      "strength_model": 0.25,
+      "strength_clip": 0.25
+    }
+  },
+  "902": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "901",
+        0
+      ],
+      "clip": [
+        "901",
+        1
+      ],
+      "lora_name": "<STYLE_LORA_02>",
+      "strength_model": 0.2,
+      "strength_clip": 0.2
+    }
+  },
+  "903": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "902",
+        0
+      ],
+      "clip": [
+        "902",
+        1
+      ],
+      "lora_name": "<STYLE_LORA_03>",
+      "strength_model": 0.2,
+      "strength_clip": 0.2
+    }
+  },
+  "904": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "903",
+        0
+      ],
+      "clip": [
+        "903",
+        1
+      ],
+      "lora_name": "<STYLE_LORA_04>",
+      "strength_model": 0.2,
+      "strength_clip": 0.2
+    }
+  },
+  "905": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "904",
+        0
+      ],
+      "clip": [
+        "904",
+        1
+      ],
+      "lora_name": "<STYLE_LORA_05>",
+      "strength_model": 0.2,
+      "strength_clip": 0.2
+    }
+  },
+  "906": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "905",
+        0
+      ],
+      "clip": [
+        "905",
+        1
+      ],
+      "lora_name": "<STYLE_LORA_06>",
+      "strength_model": 0.3,
+      "strength_clip": 0.3
+    }
+  },
+  "907": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "906",
+        0
+      ],
+      "clip": [
+        "906",
+        1
+      ],
+      "lora_name": "<STYLE_LORA_07>",
+      "strength_model": 0.25,
+      "strength_clip": 0.25
+    }
+  },
+  "908": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "907",
+        0
+      ],
+      "clip": [
+        "907",
+        1
+      ],
+      "lora_name": "<STYLE_LORA_08>",
+      "strength_model": 0.15,
+      "strength_clip": 0.15
+    }
+  },
+  "122": {
+    "class_type": "MangaRouteModelClip",
+    "inputs": {
+      "use_female_branch": true,
+      "female_model": [
+        "908",
+        0
+      ],
+      "female_clip": [
+        "908",
+        1
+      ],
+      "neutral_model": [
+        "86",
+        0
+      ],
+      "neutral_clip": [
+        "87",
+        0
+      ]
+    }
+  },
+  "154": {
+    "class_type": "MangaAutoRotatePanel",
+    "inputs": {
+      "image": [
+        "1",
+        0
+      ],
+      "router_debug_info": [
+        "2",
+        0
+      ],
+      "direction": "to_upright",
+      "enabled": true
+    }
+  },
+  "33": {
+    "class_type": "ImageScaleToTotalPixelsX",
+    "inputs": {
+      "image": [
+        "154",
+        0
+      ],
+      "megapixels": 1.05,
+      "multiple_of": 64,
+      "resize_mode": "stretch",
+      "upscale_method": "lanczos"
+    }
+  },
+  "34": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "33",
+        0
+      ],
+      "vae": [
+        "88",
+        0
+      ]
+    }
+  },
+  "146": {
+    "class_type": "UltralyticsDetectorProvider",
+    "inputs": {
+      "model_name": "segm/<PIXELATED_REGION_SEG_MODEL>.pt"
+    }
+  },
+  "147": {
+    "class_type": "SegmDetectorSEGS",
+    "inputs": {
+      "segm_detector": [
+        "146",
+        1
+      ],
+      "image": [
+        "33",
+        0
+      ],
+      "threshold": 0.35,
+      "dilation": 6,
+      "crop_factor": 1.0,
+      "drop_size": 10,
+      "labels": "all"
+    }
+  },
+  "148": {
+    "class_type": "SegsToCombinedMask",
+    "inputs": {
+      "segs": [
+        "147",
+        0
+      ]
+    }
+  },
+  "149": {
+    "class_type": "InvertMask",
+    "inputs": {
+      "mask": [
+        "148",
+        0
+      ]
+    }
+  },
+  "150": {
+    "class_type": "SetLatentNoiseMask",
+    "inputs": {
+      "samples": [
+        "34",
+        0
+      ],
+      "mask": [
+        "149",
+        0
+      ]
+    }
+  },
+  "36": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "122",
+        1
+      ],
+      "text": "<TARGET_CHARACTER_POSITIVE_PROMPT>"
+    }
+  },
+  "37": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "122",
+        1
+      ],
+      "text": "<NEGATIVE_PROMPT>"
+    }
+  },
+  "38": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "122",
+        0
+      ],
+      "positive": [
+        "36",
+        0
+      ],
+      "negative": [
+        "37",
+        0
+      ],
+      "latent_image": [
+        "150",
+        0
+      ],
+      "seed": 249310052953116,
+      "steps": 28,
+      "cfg": 4.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 0.35
+    }
+  },
+  "39": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "38",
+        0
+      ],
+      "vae": [
+        "88",
+        0
+      ]
+    }
+  },
+  "155": {
+    "class_type": "MangaAutoRotatePanel",
+    "inputs": {
+      "image": [
+        "39",
+        0
+      ],
+      "router_debug_info": [
+        "2",
+        0
+      ],
+      "direction": "restore_original",
+      "enabled": true
+    }
+  },
+  "41": {
+    "class_type": "UltralyticsDetectorProvider",
+    "inputs": {
+      "model_name": "bbox/face_yolov8m.pt"
+    }
+  },
+  "144": {
+    "class_type": "MangaAutoRotatePanel",
+    "inputs": {
+      "image": [
+        "155",
+        0
+      ],
+      "router_debug_info": [
+        "2",
+        0
+      ],
+      "direction": "to_upright",
+      "enabled": true,
+      "face_gender_map": [
+        "4",
+        0
+      ]
+    }
+  },
+  "123": {
+    "class_type": "BboxDetectorSEGS",
+    "inputs": {
+      "bbox_detector": [
+        "41",
+        0
+      ],
+      "image": [
+        "144",
+        0
+      ],
+      "threshold": 0.35,
+      "dilation": 10,
+      "crop_factor": 2.8,
+      "drop_size": 10,
+      "labels": "all"
+    }
+  },
+  "124": {
+    "class_type": "MangaSplitFaceSEGSByGender",
+    "inputs": {
+      "segs": [
+        "123",
+        0
+      ],
+      "panel_type": [
+        "3",
+        0
+      ],
+      "face_gender_map": [
+        "144",
+        1
+      ]
+    }
+  },
+  "127": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "908",
+        1
+      ],
+      "text": "<TARGET_CHARACTER_POSITIVE_PROMPT>"
+    }
+  },
+  "128": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "908",
+        1
+      ],
+      "text": "<NEGATIVE_PROMPT>"
+    }
+  },
+  "129": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "87",
+        0
+      ],
+      "text": "<SECONDARY_CHARACTER_POSITIVE_PROMPT>"
+    }
+  },
+  "130": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "87",
+        0
+      ],
+      "text": "<NEGATIVE_PROMPT>"
+    }
+  },
+  "125": {
+    "class_type": "DetailerForEach",
+    "inputs": {
+      "image": [
+        "144",
+        0
+      ],
+      "segs": [
+        "124",
+        0
+      ],
+      "model": [
+        "908",
+        0
+      ],
+      "clip": [
+        "908",
+        1
+      ],
+      "vae": [
+        "88",
+        0
+      ],
+      "positive": [
+        "127",
+        0
+      ],
+      "negative": [
+        "128",
+        0
+      ],
+      "guide_size": 1024,
+      "guide_size_for": true,
+      "max_size": 1024,
+      "seed": 249310052953216,
+      "steps": 22,
+      "cfg": 4.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "simple",
+      "denoise": 0.28,
+      "feather": 16,
+      "noise_mask": true,
+      "force_inpaint": true,
+      "wildcard": "",
+      "cycle": 1,
+      "inpaint_model": false,
+      "noise_mask_feather": 20,
+      "tiled_encode": false,
+      "tiled_decode": false
+    }
+  },
+  "126": {
+    "class_type": "DetailerForEach",
+    "inputs": {
+      "image": [
+        "125",
+        0
+      ],
+      "segs": [
+        "124",
+        1
+      ],
+      "model": [
+        "86",
+        0
+      ],
+      "clip": [
+        "87",
+        0
+      ],
+      "vae": [
+        "88",
+        0
+      ],
+      "positive": [
+        "129",
+        0
+      ],
+      "negative": [
+        "130",
+        0
+      ],
+      "guide_size": 1024,
+      "guide_size_for": true,
+      "max_size": 1024,
+      "seed": 249310052953316,
+      "steps": 18,
+      "cfg": 4.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "simple",
+      "denoise": 0.3,
+      "feather": 16,
+      "noise_mask": true,
+      "force_inpaint": true,
+      "wildcard": "",
+      "cycle": 1,
+      "inpaint_model": false,
+      "noise_mask_feather": 20,
+      "tiled_encode": false,
+      "tiled_decode": false
+    }
+  },
+  "145": {
+    "class_type": "MangaAutoRotatePanel",
+    "inputs": {
+      "image": [
+        "126",
+        0
+      ],
+      "router_debug_info": [
+        "2",
+        0
+      ],
+      "direction": "restore_original",
+      "enabled": true
+    }
+  },
+  "91": {
+    "class_type": "UltralyticsDetectorProvider",
+    "inputs": {
+      "model_name": "bbox/hand_yolov8s.pt"
+    }
+  },
+  "42": {
+    "class_type": "SAMLoader",
+    "inputs": {
+      "model_name": "sam_vit_b_01ec64.pth",
+      "device_mode": "AUTO"
+    }
+  },
+  "90": {
+    "class_type": "FaceDetailer",
+    "inputs": {
+      "image": [
+        "145",
+        0
+      ],
+      "model": [
+        "122",
+        0
+      ],
+      "clip": [
+        "122",
+        1
+      ],
+      "vae": [
+        "88",
+        0
+      ],
+      "positive": [
+        "36",
+        0
+      ],
+      "negative": [
+        "37",
+        0
+      ],
+      "bbox_detector": [
+        "91",
+        0
+      ],
+      "sam_model_opt": [
+        "42",
+        0
+      ],
+      "guide_size": 1024,
+      "guide_size_for": true,
+      "max_size": 1024,
+      "seed": 249310052953416,
+      "steps": 22,
+      "cfg": 4.0,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "simple",
+      "denoise": 0.35,
+      "feather": 100,
+      "noise_mask": true,
+      "force_inpaint": true,
+      "bbox_threshold": 0.5,
+      "bbox_dilation": 10,
+      "bbox_crop_factor": 3.0,
+      "sam_detection_hint": "center-1",
+      "sam_dilation": 0,
+      "sam_threshold": 0.93,
+      "sam_bbox_expansion": 0,
+      "sam_mask_hint_threshold": 0.7,
+      "sam_mask_hint_use_negative": "False",
+      "drop_size": 10,
+      "wildcard": "",
+      "cycle": 1,
+      "inpaint_model": false,
+      "noise_mask_feather": 20,
+      "tiled_encode": false,
+      "tiled_decode": false
+    }
+  },
+  "240": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "90",
+        0
+      ]
+    }
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "panel_00_crop.png"
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "pass1_headshot_00.png"
+    }
+  },
+  "18": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "<QWEN_IMAGE_21_FP8_UNET>",
+      "weight_dtype": "default"
+    }
+  },
+  "19": {
+    "class_type": "QwenImage21Cache",
+    "inputs": {
+      "model": [
+        "18",
+        0
+      ],
+      "device": "cpu",
+      "dtype": "int8"
+    }
+  },
+  "139": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "19",
+        0
+      ],
+      "lora_name": "<HEAD_SWAP_LORA_V1_1>",
+      "strength_model": 0.85
+    }
+  },
+  "137": {
+    "class_type": "QwenImage21BlockCacheT8",
+    "inputs": {
+      "model": [
+        "139",
+        0
+      ],
+      "residual_diff_threshold": 0.03,
+      "start_percent": 0.1,
+      "end_percent": 0.9,
+      "max_consecutive_hits": 2,
+      "cache_device": "cpu",
+      "metric_stride": 8,
+      "max_cache_mb": 1024,
+      "threshold_mode": "two_stage",
+      "split_ratio": 0.35,
+      "late_threshold": 0.15
+    }
+  },
+  "138": {
+    "class_type": "QwenImage21SpectrumT8",
+    "inputs": {
+      "model": [
+        "137",
+        0
+      ],
+      "history": 4,
+      "degree": 2,
+      "ridge": 0.01,
+      "guard_threshold": 0.08,
+      "start_percent": 0.1,
+      "end_percent": 0.9,
+      "max_consecutive_hits": 1,
+      "cache_device": "cpu",
+      "max_cache_mb": 1024,
+      "threshold_mode": "two_stage",
+      "split_ratio": 0.35,
+      "late_threshold": 0.25
+    }
+  },
+  "22": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "<QWEN_IMAGE_21_CLIP>",
+      "type": "qwen_image",
+      "device": "default"
+    }
+  },
+  "23": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "<QWEN_IMAGE_21_VAE>"
+    }
+  },
+  "27": {
+    "class_type": "TextEncodeQwenImage21",
+    "inputs": {
+      "clip": [
+        "22",
+        0
+      ],
+      "images.image_1": [
+        "1",
+        0
+      ],
+      "images.image_2": [
+        "2",
+        0
+      ],
+      "vae": [
+        "23",
+        0
+      ],
+      "prompt": "<HEAD_SWAP_PROMPT>",
+      "negative_prompt": "<NEGATIVE_PROMPT>",
+      "resolution": 1024
+    }
+  },
+  "28": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "138",
+        0
+      ],
+      "positive": [
+        "27",
+        0
+      ],
+      "negative": [
+        "27",
+        1
+      ],
+      "latent_image": [
+        "27",
+        2
+      ],
+      "seed": 424242,
+      "steps": 25,
+      "cfg": 1.0,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "denoise": 1.0
+    }
+  },
+  "29": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "28",
+        0
+      ],
+      "vae": [
+        "23",
+        0
+      ]
+    }
+  },
+  "230": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "29",
+        0
+      ]
+    }
+  }
+}
