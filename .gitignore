@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+outputs/
+logs/
+backups/
+experiments/
+_run_book2_*.py
+_apply_*.py
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.cbz
+*.zip
+scheduled_books_*.json
+scheduled_run_v6_*.py
+calibrate_manifests_v6.py
