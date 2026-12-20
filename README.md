@@ -2,17 +2,82 @@
 
 **面向消費級顯卡之幾何守門與顯存隔離多階段整本彩漫角色替換系統（V6.4.3 技術論文與架構展示）**
 
-[![Architecture](https://img.shields.io/badge/Architecture-V6.4.3-blue)](#overview)
+[![Architecture](https://img.shields.io/badge/Architecture-V6.4.3-blue)](#engineering-architecture)
 [![VRAM](https://img.shields.io/badge/Consumer%20GPU-8GB%20%2F%2016GB-green)](#key-highlights)
 [![Unit Tests](https://img.shields.io/badge/CPU%20Unit%20Tests-11%2F11%20Passing-brightgreen)](#documentation)
 
 ---
 
-## Overview
+## 這個專案能幹嘛？（Plain-Language Overview）
 
-**V6.4.3** is a five-stage, geometry-guarded, VRAM-isolated orchestration architecture for identity-consistent character replacement across full-volume color manga on consumer-grade GPUs (8–16 GB VRAM). It combines a resident vision-language router (`Qwen4-35B-A3B MoE Vision-Language Router (Q5_K_M)`), a bust-shot identity reference generator (`Anima-2.0B Diffusion Backbone`), a conditional head-editing diffusion model (`Qwen-Image 2.1 (FP8)` with `Head-Swap LoRA v1.1`), gender-routed refinement detailers, and pixel-exact restoration stages.
+簡單說，這是一套**「用家用顯卡就能全自動幫一整本彩色漫畫換主角」**的工程管線：
 
-本倉庫收錄 **V6.4.3** 系統架構之完整技術報告（arXiv Technical Report 規格）與去敏化工程架構指南，系統性地記錄如何於消費級顯存限制下克服非寫實跨角度幾何變形、多角色近距離重疊誤換、文字層與像素化特殊保護區無損還原，以及多模型顯存抖動瓶頸。
+- **輸入**：一整本彩色漫畫（例如 35–45 頁、100+ 個分格）＋你要換上去的新角色設定（甚至可以指定第幾頁開始換髮型，例如前 30 頁直髮、後 14 頁低馬尾）。
+- **它會自動幫你做什麼**：
+  1. **清文字、切畫格、找主角**：自動先把對話框／音效字遮起來，切出每個分格，並用視覺語言模型（VLM）辨識哪一格有目標角色、朝向哪裡、有沒有漏掉的臉。
+  2. **只換臉和髮型，不動原圖靈魂**：保留原本的動作、服裝細節、構圖、對話框、音效字與其他配角，不亂改背景、也不會把旁邊的人誤換掉。
+  3. **自己檢查有沒有換崩**：每一格換完都會跑「幾何比例＋換臉強度」雙重檢查——頭變太大、位置跑掉、長出重複臉，或是「偷懶沒換成功」，都會自動調整參數重抽或安全退回精修。
+  4. **單張 16GB 顯卡也能穩跑整本**：不需要伺服器級顯卡；它會自動把大模型分段載入／卸載，也支援「桌機 16GB ＋ 筆電 8GB」雙機分工加速，中途斷掉也能斷點續跑。
+- **輸出**：整本換完主角、且文字框／音效字／像素保護區原位無損還原的成品漫畫頁。
+
+> *In short:* **V6.4.3** is an automated, consumer-GPU-friendly pipeline that replaces a target protagonist's face and hairstyle across an entire volume of color manga (35–45 pages, 100+ panels) while preserving poses, apparel continuity, speech bubbles, sound effects, protected pixelated regions, and secondary characters—backed by automated geometry/swap-strength verification and VRAM-isolated scheduling.
+
+---
+
+## 工程架構圖（Engineering Architecture）
+
+```mermaid
+flowchart TD
+    IN["整本彩漫輸入 (35-45 頁 / 100+ 分格)"] --> S0
+
+    subgraph S0["Stage 0 · 智慧切格與路由 (VLM + YOLO)"]
+        direction LR
+        S0A["清除文字層 + 分格切割"] --> S0B["純白誤切過濾 & 漏臉補格"]
+        S0B --> S0C["Qwen4-35B-A3B MoE 路由器\n(性別 / 方位 / 漏臉座標救援)"]
+    end
+
+    S0 --> P1
+
+    subgraph P1["Pass 1 · 目標角色參考生成 (Anima-2.0B)"]
+        P1A["生成 768×768 留白胸像\n(支援 --hair-schedule 分頁換髮型)"]
+    end
+
+    P1 --> P2
+
+    subgraph P2["Pass 2 · 局部換頭與雙重守門 (Qwen-Image 2.1 FP8)"]
+        direction LR
+        P2A["方位仲裁 / 側臉補框\n重疊中線截斷 / 安全比例填充"] --> P2B["CFG=1.0 + T8 快取加速\n(1.89× 提速 · 熱機 18-23s/格)"]
+        P2B --> P2C["2D Voronoi 切割 + 五次平滑羽化\n+ MKL 色溫對齊 + 去色帶微抖動"]
+        P2C --> P2D{"幾何守門 + 換臉強度檢查\n(Anti-Paradox 裁決)"}
+        P2D -- "比例偏離 / 沒換成功" --> P2E["自動修正倍率或\nboost3 (CFG=2.5, 關 T8) 重抽"]
+        P2E --> P2C
+    end
+
+    P2D -- "通過" --> P3
+
+    subgraph P3["Pass 3 · 性別分流細節精修 (Anima-2.0B)"]
+        P3A["無男框防誤配 (IoU < 0.15) · 統一降噪上限 (0.28/0.20/0.16)\n像素保護區零降噪 (noise_mask=0) · 逐頁 CPU 拼裝"]
+    end
+
+    P3 --> S5
+
+    subgraph S5["Stage 5 · 原位無損還原"]
+        S5A["5e 像素保護區回貼 + 4e 對話框 / 文字 / SFX 回貼"]
+    end
+
+    S5 --> OUT["最終成品頁 (pages/) · 支援斷點續跑"]
+
+    subgraph GPU["底層顯卡排程模式 (擇一)"]
+        direction LR
+        G1["單卡 16GB 序列模式\nPhase 0→4 間強制 POST /free\n每套大模型全書只載入 1 次"]
+        G2["雙機 16GB + 8GB 並行模式\n桌機跑 VLM / 編輯 · 筆電常駐 Anima\nSSH Loopback + 佇列重疊"]
+    end
+
+    S0 -.受排程管理.-> GPU
+    P1 -.受排程管理.-> GPU
+    P2 -.受排程管理.-> GPU
+    P3 -.受排程管理.-> GPU
+```
 
 ---
 
